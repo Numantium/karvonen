@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora Karvonen</title>
+  <style>
+    :root {
+      --gris-fondo: #f3f4f6;
+      --gris-panel: #ffffff;
+      --gris-texto: #374151;
+      --gris-suave: #6b7280;
+      --amarillo-suave: #f4d35e;
+      --amarillo-hover: #e9c94c;
+      --verde-oliva: #6b8e23;
+      --verde-oliva-oscuro: #556f1b;
+      --borde: #d1d5db;
+      --sombra: 0 10px 30px rgba(0, 0, 0, 0.08);
+      --radio: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(135deg, #eef1f3 0%, #f8f8f6 100%);
+      color: var(--gris-texto);
+    }
+
+    .app {
+      max-width: 980px;
+      margin: 30px auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: var(--gris-panel);
+      border: 1px solid rgba(107, 114, 128, 0.12);
+      border-radius: var(--radio);
+      box-shadow: var(--sombra);
+      overflow: hidden;
+    }
+
+    .hero {
+      padding: 28px 28px 18px;
+      background: linear-gradient(135deg, rgba(244, 211, 94, 0.18), rgba(107, 142, 35, 0.10));
+      border-bottom: 1px solid rgba(107, 114, 128, 0.10);
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+      line-height: 1.2;
+      color: var(--verde-oliva-oscuro);
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--gris-suave);
+      font-size: 0.98rem;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 24px;
+      padding: 24px;
+    }
+
+    .form-panel,
+    .results-panel {
+      background: #fff;
+      border: 1px solid rgba(107, 114, 128, 0.10);
+      border-radius: 16px;
+      padding: 22px;
+    }
+
+    .section-title {
+      margin: 0 0 16px;
+      font-size: 1.15rem;
+      color: var(--verde-oliva-oscuro);
+      font-weight: 700;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: var(--gris-texto);
+    }
+
+    .field input {
+      width: 100%;
+      padding: 14px 14px;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      font-size: 1rem;
+      outline: none;
+      transition: all 0.25s ease;
+      background: #fcfcfc;
+      color: var(--gris-texto);
+    }
+
+    .field input:focus {
+      border-color: var(--verde-oliva);
+      box-shadow: 0 0 0 4px rgba(107, 142, 35, 0.12);
+      background: #fff;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 13px 22px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--verde-oliva), var(--verde-oliva-oscuro));
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(107, 142, 35, 0.25);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, var(--amarillo-suave), var(--amarillo-hover));
+      color: #4b5563;
+      box-shadow: 0 8px 18px rgba(244, 211, 94, 0.28);
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.02);
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .summary-card {
+      background: linear-gradient(135deg, rgba(244, 211, 94, 0.16), rgba(107, 142, 35, 0.10));
+      border: 1px solid rgba(107, 142, 35, 0.10);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .summary-card .label {
+      font-size: 0.88rem;
+      color: var(--gris-suave);
+      margin-bottom: 6px;
+    }
+
+    .summary-card .value {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--verde-oliva-oscuro);
+    }
+
+    .zones {
+      display: grid;
+      gap: 12px;
+    }
+
+    .zone {
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: #fafaf8;
+      border: 1px solid rgba(107, 114, 128, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      transition: transform 0.2s ease;
+    }
+
+    .zone:hover {
+      transform: translateY(-1px);
+    }
+
+    .zone-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .zone-title {
+      font-weight: 800;
+      color: var(--gris-texto);
+    }
+
+    .zone-subtitle {
+      font-size: 0.9rem;
+      color: var(--gris-suave);
+    }
+
+    .zone-range {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--verde-oliva-oscuro);
+      white-space: nowrap;
+    }
+
+    .accent-1 { border-left: 6px solid #d8c25a; }
+    .accent-2 { border-left: 6px solid #c9be52; }
+    .accent-3 { border-left: 6px solid #a8ab40; }
+    .accent-4 { border-left: 6px solid #879830; }
+    .accent-5 { border-left: 6px solid #6b8e23; }
+
+    .note {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(244, 211, 94, 0.12);
+      border: 1px solid rgba(244, 211, 94, 0.35);
+      color: #5f5a35;
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .error {
+      margin-top: 12px;
+      color: #b91c1c;
+      font-size: 0.92rem;
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    @media (max-width: 820px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .summary {
+        grid-template-columns: 1fr;
+      }
+
+      .zone {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .zone-range {
+        white-space: normal;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card">
+      <div class="hero">
+        <h1>Calculadora de Frecuencia Cardíaca - Fórmula de Karvonen</h1>
+        <p>
+          Introduce la edad y la frecuencia cardíaca en reposo para obtener la FC máxima
+          y las zonas de entrenamiento recomendadas.
+        </p>
+      </div>
+
+      <div class="content">
+        <section class="form-panel">
+          <h2 class="section-title">Datos del sujeto</h2>
+
+          <div class="field">
+            <label for="edad">Edad (años)</label>
+            <input type="number" id="edad" min="1" max="120" placeholder="Ej. 30" />
+          </div>
+
+          <div class="field">
+            <label for="reposo">Frecuencia cardíaca en reposo (lpm)</label>
+            <input type="number" id="reposo" min="20" max="150" placeholder="Ej. 60" />
+          </div>
+
+          <div class="buttons">
+            <button class="btn-primary" id="calcularBtn">Calcular</button>
+            <button class="btn-secondary" id="limpiarBtn" type="button">Limpiar</button>
+          </div>
+
+          <div class="error" id="errorMsg"></div>
+
+          <div class="note">
+            <strong>Fórmulas usadas:</strong><br>
+            FC máxima = 220 - edad<br>
+            Karvonen = ((FC máxima - FC reposo) × intensidad) + FC reposo
+          </div>
+        </section>
+
+        <section class="results-panel">
+          <h2 class="section-title">Resultados</h2>
+
+          <div class="summary">
+            <div class="summary-card">
+              <div class="label">FC máxima</div>
+              <div class="value" id="fcMax">--</div>
+            </div>
+            <div class="summary-card">
+              <div class="label">Reserva cardíaca</div>
+              <div class="value" id="fcReserva">--</div>
+            </div>
+          </div>
+
+          <div class="zones" id="zonas">
+            <div class="zone accent-1">
+              <div class="zone-left">
+                <div class="zone-title">50% - 60%</div>
+                <div class="zone-subtitle">Zona suave / adaptación</div>
+              </div>
+              <div class="zone-range" id="z1">--</div>
+            </div>
+
+            <div class="zone accent-2">
+              <div class="zone-left">
+                <div class="zone-title">60% - 70%</div>
+                <div class="zone-subtitle">Zona aeróbica ligera</div>
+              </div>
+              <div class="zone-range" id="z2">--</div>
+            </div>
+
+            <div class="zone accent-3">
+              <div class="zone-left">
+                <div class="zone-title">70% - 80%</div>
+                <div class="zone-subtitle">Zona aeróbica moderada</div>
+              </div>
+              <div class="zone-range" id="z3">--</div>
+            </div>
+
+            <div class="zone accent-4">
+              <div class="zone-left">
+                <div class="zone-title">80% - 90%</div>
+                <div class="zone-subtitle">Zona intensa</div>
+              </div>
+              <div class="zone-range" id="z4">--</div>
+            </div>
+
+            <div class="zone accent-5">
+              <div class="zone-left">
+                <div class="zone-title">90% - 100%</div>
+                <div class="zone-subtitle">Zona máxima</div>
+              </div>
+              <div class="zone-range" id="z5">--</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const edadInput = document.getElementById("edad");
+    const reposoInput = document.getElementById("reposo");
+    const calcularBtn = document.getElementById("calcularBtn");
+    const limpiarBtn = document.getElementById("limpiarBtn");
+    const errorMsg = document.getElementById("errorMsg");
+
+    const fcMaxEl = document.getElementById("fcMax");
+    const fcReservaEl = document.getElementById("fcReserva");
+    const z1El = document.getElementById("z1");
+    const z2El = document.getElementById("z2");
+    const z3El = document.getElementById("z3");
+    const z4El = document.getElementById("z4");
+    const z5El = document.getElementById("z5");
+
+    function redondear(valor) {
+      return Math.round(valor);
+    }
+
+    function karvonen(fcMax, fcReposo, intensidad) {
+      return ((fcMax - fcReposo) * intensidad) + fcReposo;
+    }
+
+    function pintarZona(elemento, min, max) {
+      elemento.textContent = `${redondear(min)} - ${redondear(max)} lpm`;
+    }
+
+    function calcular() {
+      const edad = parseInt(edadInput.value, 10);
+      const fcReposo = parseInt(reposoInput.value, 10);
+
+      errorMsg.textContent = "";
+
+      if (isNaN(edad) || isNaN(fcReposo)) {
+        errorMsg.textContent = "Por favor, completa ambos campos.";
+        return;
+      }
+
+      if (edad < 1 || edad > 120) {
+        errorMsg.textContent = "Introduce una edad válida entre 1 y 120 años.";
+        return;
+      }
+
+      if (fcReposo < 20 || fcReposo > 150) {
+        errorMsg.textContent = "Introduce una FC en reposo válida entre 20 y 150 lpm.";
+        return;
+      }
+
+      const fcMax = 220 - edad;
+      const fcReserva = fcMax - fcReposo;
+
+      if (fcReserva <= 0) {
+        errorMsg.textContent = "La FC en reposo no puede ser igual o mayor que la FC máxima calculada.";
+        return;
+      }
+
+      fcMaxEl.textContent = `${fcMax} lpm`;
+      fcReservaEl.textContent = `${fcReserva} lpm`;
+
+      pintarZona(z1El, karvonen(fcMax, fcReposo, 0.50), karvonen(fcMax, fcReposo, 0.60));
+      pintarZona(z2El, karvonen(fcMax, fcReposo, 0.60), karvonen(fcMax, fcReposo, 0.70));
+      pintarZona(z3El, karvonen(fcMax, fcReposo, 0.70), karvonen(fcMax, fcReposo, 0.80));
+      pintarZona(z4El, karvonen(fcMax, fcReposo, 0.80), karvonen(fcMax, fcReposo, 0.90));
+      pintarZona(z5El, karvonen(fcMax, fcReposo, 0.90), karvonen(fcMax, fcReposo, 1.00));
+    }
+
+    function limpiar() {
+      edadInput.value = "";
+      reposoInput.value = "";
+      errorMsg.textContent = "";
+      fcMaxEl.textContent = "--";
+      fcReservaEl.textContent = "--";
+      z1El.textContent = "--";
+      z2El.textContent = "--";
+      z3El.textContent = "--";
+      z4El.textContent = "--";
+      z5El.textContent = "--";
+    }
+
+    calcularBtn.addEventListener("click", calcular);
+    limpiarBtn.addEventListener("click", limpiar);
+
+    [edadInput, reposoInput].forEach(input => {
+      input.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          calcular();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
